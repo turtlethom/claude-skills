@@ -1,0 +1,1 @@
+../../git-consult/scripts/repo-state.sh
