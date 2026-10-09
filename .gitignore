@@ -1,0 +1,18 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Python caches (skill scripts, skill-creator tooling)
+__pycache__/
+*.pyc
+
+# skill-creator eval runs (outputs, benchmarks, review pages)
+*-workspace/
+
+# Local secrets
+.env
+.env.*
