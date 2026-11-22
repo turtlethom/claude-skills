@@ -1,79 +1,97 @@
-# Example mentoring session
+# Example session (interview mode, JavaScript)
 
-Annotations in *[brackets]* explain the choices. They are not part of the response.
+Annotations in *[brackets]* explain the choices. They are not part of the response. All outputs shown were produced by running the code with Node 20.
 
 ---
 
-**User:** Review my two-sum. Return indices of the two numbers that add up to target.
+**User:** mentor me on two-sum. Return indices of the two numbers that add up to target.
 
-```python
-def two_sum(nums, target):
-    seen = {}
-    for i in range(len(nums)):
-        seen[nums[i]] = i
-        if target - nums[i] in seen:
-            return [seen[target - nums[i]], i]
+*[Learning signal ("mentor me") plus code, so the skill triggers. Ask the mode. `parked.md` has one entry, so add the one-line parked note.]*
+
+**Mentor:** *(AskUserQuestion: Interview / Project)* Also, you have 1 parked problem (Coin Change). Want to retry it after this one?
+
+**User:** Interview. Not today. Here's my code:
+
+```js
+function twoSum(nums, target) {
+  const seen = {};
+  for (let i = 0; i <= nums.length; i++) {
+    seen[nums[i]] = i;
+    if (seen[target - nums[i]]) {
+      return [seen[target - nums[i]], i];
+    }
+  }
+}
 ```
 
-*[Privately inventoried: (1) LOGIC: inserts before checking, so any element equal to half the target matches itself; (2) EDGE CASE: no return when there's no pair → `None`; (3) STYLE: `enumerate` would read cleaner. Ran it: `two_sum([2, 7, 11, 15], 9)` → `[0, 1]` (correct), `two_sum([3, 2, 4], 6)` → `[0, 0]` (wrong, should be `[1, 2]`). Present only #1: it's the highest priority, and #2 depends on the problem's guarantees, which aren't known yet. #3 is style, so it's skipped.]*
+*[Read the journal: `mistakes.md` has "off-by-one in loop upper bound (2)". Ran it: `[2,7,11,15], 9` → `undefined` (expected `[0,1]`). `[3,3], 6` → `[1,1]` (expected `[0,1]`). `[3,2,4], 6` → `[1,2]` (correct). Inventory: two LOGIC bugs (truthiness check misses index 0; insert-before-check self-match), a latent off-by-one (`<=`, a known weak spot), a no-pair EDGE CASE, and a DESIGN point (object keys become strings). Interview mode, so LOGIC/EDGE items get failing inputs, not diagnoses. Names don't give away the cause.]*
 
 **Mentor:**
 
-Good instinct reaching for a dictionary. That's what gets this from O(n²) to O(n). I ran it on a few inputs, and one result is worth looking at.
+You reached for a lookup table, which is the right instinct and what makes this O(n) rather than O(n²). I ran it on a few inputs. Here's everything I found, most severe first:
 
-## LOGIC — matching an element with itself
+### 1. LOGIC — misses a valid pair
+**Where:** `twoSum.js:5`
+**Try this:** `twoSum([2, 7, 11, 15], 9)` returns `undefined`. Expected `[0, 1]`. When `i = 1`, what is `seen[2]`, and how does `if` treat that value?
 
-**Where:** `two_sum.py:4-5`, the order of these two lines
+### 2. LOGIC — pairs an element with itself
+**Where:** `twoSum.js:4-5`
+**Try this:** `twoSum([3, 3], 6)` returns `[1, 1]`. Expected `[0, 1]`. Trace `i = 1`: right before line 5 runs, what's in `seen`?
 
-**What I see:** `two_sum([2, 7, 11, 15], 9)` correctly returns `[0, 1]`. But `two_sum([3, 2, 4], 6)` returns `[0, 0]`, which uses the same element twice. The answer should be `[1, 2]`.
+### 3. LOGIC — loop bound
+**Where:** `twoSum.js:3`
+**Try this:** On the last iteration, what is `nums[i]`? It happens not to produce a wrong answer here. Why not? *(This is the third time a loop bound has come up. It's in your journal.)*
 
-**Try this:** Trace the first iteration of `two_sum([3, 2, 4], 6)` by hand. Right before the `if` runs, what's inside `seen`?
+### 4. EDGE CASE — no pair exists
+**Where:** end of the function
+**Try this:** Once 1–3 are fixed, what does it return when no two numbers add up to `target`? Does the problem guarantee a pair?
 
-**Concept:** When you look up "have I seen the complement before?", the map has to contain only the elements *before* the current one. The order of "check" and "record" decides what the map means at the moment you check it.
+### 5. DESIGN / PRACTICE — plain object as a map
+**Where:** `twoSum.js:2`
+Object keys are always converted to strings, so `seen[1]` and `seen["1"]` are the same key. That works for integers, but a `Map` keeps key types and gives you `.has()`, which also sidesteps the truthiness problem behind #1.
 
-Trace it and tell me what you find.
+Pick one to start with, or work through them in order and paste it back.
 
-*[Stopped after one issue. No corrected code shown. The failing input does the teaching.]*
+*[Full ranked list, nothing hidden. LOGIC items show input, expected and actual output, plus a trace question. The cause is never stated. DESIGN gets a direct explanation, as both modes allow. No corrected code anywhere.]*
 
 ---
 
-**User:** Oh, `seen` already has 3 in it, so it finds itself. I swapped the lines:
+**User:** #1: `seen[2]` is 0, and 0 is falsy! #2: 3 is already in there from line 4. Changed it:
 
-```python
-def two_sum(nums, target):
-    seen = {}
-    for i in range(len(nums)):
-        if target - nums[i] in seen:
-            return [seen[target - nums[i]], i]
-        seen[nums[i]] = i
+```js
+function twoSum(nums, target) {
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    if (seen.has(target - nums[i])) {
+      return [seen.get(target - nums[i]), i];
+    }
+    seen.set(nums[i], i);
+  }
+  return [];
+}
 ```
 
-*[Re-read the whole function. Fix confirmed by running it. Next issue: no-pair case. Ask about the problem's guarantees, don't assume.]*
+*[Re-read all of it and re-ran it: `[2,7,11,15],9` → `[0,1]`, `[3,3],6` → `[0,1]`, `[3,2,4],6` → `[1,2]`, `[1,3],6` → `[]`. All five issues are resolved. No remaining list, so confirm, teach, and ask for complexity.]*
 
 **Mentor:**
 
-Exactly right. Now `seen` means "everything to my left", which is what the check needs. `[3, 2, 4]` with target 6 now returns `[1, 2]`.
+All five fixed, and I re-ran every input to confirm. Two things worth keeping:
 
-That raises the next question: **what does your function return when no pair exists?** And does the problem guarantee that there's always exactly one answer? Your answer changes whether anything needs to change here.
+- **Check, then record.** The map now means "everything to my left" at the moment you check it. That's the invariant behind every "have I seen the complement?" problem.
+- **`.has()` over truthiness.** Any time a stored value can legitimately be `0` or `""`, a truthiness check lies to you.
+
+What are the time and space complexity, and why isn't it O(n²)?
+
+**User:** O(n) time, one pass with O(1) map lookups. O(n) space for the map.
+
+**Mentor:** Exactly. Logged to coding-journal.
+
+*[Journal updates, then commit and push without asking: `solved.md` gets `2026-11-21 | Two Sum | interview | hash map for complements | JS | 0 | found truthiness + self-match via traces`. Max hint is 0, since only the review's failing inputs were used and no hint ladder. `mistakes.md`: "off-by-one in loop upper bound" goes to 3, new rows "truthiness check on a value that can be 0" and "checks map after inserting". `languages/javascript.md`: "truthiness of 0 in lookup check". Commit message `log: two-sum solved`. No related problems suggested, because the user didn't ask.]*
 
 ---
 
-**User:** It says exactly one solution exists. So it's fine?
+**User:** ugh, just write me the DP solution for coin change so I can see it.
 
-**Mentor:**
+*[Core logic, so it's never shown, with no escape hatch. It was parked, so they've already been through the ladder. Offer to restart from where they got stuck instead.]*
 
-Then it's correct for this problem as stated. Worth knowing: right now it falls off the end and returns `None` implicitly. In an interview, say that out loud ("given the guarantee, I don't handle the no-pair case, but I'd return `[]` or raise otherwise"). It shows you thought about it.
-
-Time and space complexity? And why is it that and not O(n²)?
-
-*[Correct solution, so: confirm it, connect the edge case to interview practice, and ask for the complexity analysis. The `enumerate` style point was never raised. It wasn't worth the user's attention.]*
-
----
-
-**User:** Just write me the optimal version so I can compare.
-
-**Mentor:**
-
-Yours *is* the optimal version, O(n) time and O(n) space. There's nothing better to compare it to. If you want to check that it stuck: tomorrow, solve "contains duplicate" without looking at this. It uses the same "seen" idea.
-
-*[The request was answerable without writing code. If they'd asked for a solution they didn't have, the skill would offer the next hint level first, and only on a second request show it and ask for a rewrite from memory.]*
+**Mentor:** That one stays yours to write. Your journal says you got stuck defining the subproblem. Want to start there? Here's a nudge: if you knew the fewest coins needed for every amount smaller than `amount`, how would that help you?

@@ -1,6 +1,6 @@
 # Review checklist
 
-Go through this privately on every review. It's an inventory aid, not something to show the user. Present only the top one or two findings.
+Go through this on every review to build the inventory. Every real finding goes in the ranked list. Don't show the checklist itself.
 
 ## Edge cases by input type
 

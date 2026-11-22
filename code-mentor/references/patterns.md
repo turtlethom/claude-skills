@@ -1,6 +1,6 @@
 # Patterns and data structures: when to use what
 
-Use this to guide the user with **questions** toward recognizing the pattern. Name a pattern only on hint level 3 or higher, or when they ask a conceptual question directly.
+Use this to guide the user with **questions** toward recognizing the pattern. Name a pattern only at hint level 3 or higher, or when they ask a concept question directly. Use these pattern names in the journal's `solved.md` so mastery counts stay consistent.
 
 Each entry: **signals** in the problem → the **guiding question** to ask → the **why** to explain once they get there.
 
